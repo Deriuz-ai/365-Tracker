@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { sortedTasks, canMove } from './Today.jsx';
 import { Button, Empty, Field, Icon, Menu, Segments, TaskRow } from './ui.jsx';
-import { configured, app } from './firebase.js';
+import { configured, app, missingFirebaseVariables } from './firebase.js';
 
 export function Tasks({ state, onNew, onEdit, onDelete, onMove, onExecute }) {
   const [tab, setTab] = useState('Daily');
@@ -107,7 +107,8 @@ export function Settings({ state, dispatch, user, onAuth, onLogout, onReset, sta
     <section className="surface settings-section"><div className="section-heading"><div><h2>Account</h2><p>Your workspace and sync status.</p></div></div>
       <div className="settings-line"><div><strong>{user?.email || 'Local preview'}</strong><p>{user ? `Firebase · ${status}` : 'Preview data is saved in this browser.'}</p></div>
         {user ? <Button icon="logout" onClick={onLogout}>Sign out</Button> : configured ? <Button icon="login" onClick={onAuth}>Sign in</Button> : <span className="status-tag">Firebase not configured</span>}</div>
-      {!configured && <p className="subtle">Add your Firebase web configuration to the environment file to enable accounts and device sync.</p>}
+      {!configured && <div className="subtle"><p>Firebase configuration is missing from this build. Check these environment variables and redeploy.</p>
+        <ul>{missingFirebaseVariables.map(name => <li key={name}><code>{name}</code></li>)}</ul></div>}
       {!user && <div className="reset-preview"><Button icon="reset" onClick={onReset}>Clear local preview data</Button></div>}
     </section>
     <section className="surface settings-section"><div className="section-heading"><div><h2>Workspace</h2><p>Manage your personal preferences.</p></div></div>
